@@ -128,16 +128,21 @@
   .callout span{font-size:25px;font-weight:600;opacity:.85;max-width:220px;line-height:1.25}
 
   /* month chart */
-  .chart{flex:1;display:flex;align-items:stretch;gap:38px;min-height:0;padding-top:8px}
+  .chart{flex:1;display:flex;align-items:stretch;gap:34px;min-height:0;padding-top:8px}
   .mcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:0}
-  .mcol .area{flex:1;width:100%;position:relative;min-height:0}
-  .mcol .cnt{position:absolute;left:0;right:0;text-align:center;bottom:calc(var(--h) * 1% + 10px);font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
-  .mcol .bar{position:absolute;left:0;bottom:0;width:100%;border-radius:18px;background:rgba(255,255,255,.24);height:calc(var(--h)*1%);min-height:12px;transform:scaleY(0);transform-origin:bottom;transition:transform .85s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0)*85ms + 180ms)}
-  .slide.active .mcol .bar{transform:scaleY(1)}
-  .mcol.peak .bar{background:linear-gradient(180deg,#1ed760,#0e9d47)}
+  .mcol .area{flex:1;width:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:0 4px}
+  .bwrap{flex:1;position:relative;height:100%;min-width:0}
+  .bwrap .bar{position:absolute;left:0;bottom:0;width:100%;border-radius:14px;height:calc(var(--h)*1%);min-height:10px;transform:scaleY(0);transform-origin:bottom;transition:transform .85s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0)*70ms + 180ms)}
+  .slide.active .bwrap .bar{transform:scaleY(1)}
+  .bwrap .bar.pr{background:rgba(255,255,255,.28)}
+  .bwrap .bar.ch{background:linear-gradient(180deg,#1ed760,#0e9d47)}
+  .bwrap .v{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--h) * 1% + 8px);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+  .bwrap .bar.pr + .v{opacity:.85}
   .mcol .mo{font-size:28px;font-weight:700;opacity:.72;letter-spacing:.02em}
   .mcol.peak .mo{opacity:1}
-  .mcol .tag{font-size:19px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:99px;opacity:.95}
+  .legend-inline{display:inline-flex;align-items:center;gap:12px}
+  .legend-inline i{display:inline-block;width:18px;height:18px;border-radius:6px;margin-left:14px}
+  .legend-inline i:first-child{margin-left:0}
 
   /* mix slide */
   .donut{
@@ -349,19 +354,49 @@
     <header class="head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
       <div>
         <div class="kicker reveal" style="--i:0">Month by month</div>
-        <h2 class="h2 reveal" style="--i:1;margin-top:18px">October was your peak month.</h2>
+        <h2 class="h2 reveal" style="--i:1;margin-top:18px">October peaked on PRs.<br>Changes stayed high.</h2>
       </div>
-      <p class="sub reveal" style="--i:2;max-width:420px;text-align:right;padding-bottom:8px">507 PRs in October. That is 16 a day, and the pace held through December.</p>
+      <p class="sub reveal" style="--i:2;max-width:430px;text-align:right;padding-bottom:8px">November nearly matched October on changes. December shipped 782 with 123 fewer PRs than October.</p>
     </header>
     <div class="chart">
-      <div class="mcol reveal" style="--i:3;--h:9.9"><div class="area"><div class="cnt">50</div><div class="bar" style="--i:0"></div></div><div class="mo">Aug</div></div>
-      <div class="mcol reveal" style="--i:4;--h:34.9"><div class="area"><div class="cnt">177</div><div class="bar" style="--i:1"></div></div><div class="mo">Sep</div></div>
-      <div class="mcol peak reveal" style="--i:5;--h:96"><div class="area"><div class="cnt">507</div><div class="bar" style="--i:2"></div></div><div class="mo">Oct</div></div>
-      <div class="mcol reveal" style="--i:6;--h:89.0"><div class="area"><div class="cnt">451</div><div class="bar" style="--i:3"></div></div><div class="mo">Nov</div></div>
-      <div class="mcol reveal" style="--i:7;--h:75.7"><div class="area"><div class="cnt">384</div><div class="bar" style="--i:4"></div></div><div class="mo">Dec</div></div>
+      <div class="mcol reveal" style="--i:3">
+        <div class="area">
+          <div class="bwrap" style="--h:9.3"><div class="bar pr" style="--i:0"></div><span class="v">50</span></div>
+          <div class="bwrap" style="--h:7.1"><div class="bar ch" style="--i:1"></div><span class="v">73</span></div>
+        </div>
+        <div class="mo">Aug</div>
+      </div>
+      <div class="mcol reveal" style="--i:4">
+        <div class="area">
+          <div class="bwrap" style="--h:32.8"><div class="bar pr" style="--i:1"></div><span class="v">177</span></div>
+          <div class="bwrap" style="--h:47.8"><div class="bar ch" style="--i:2"></div><span class="v">491</span></div>
+        </div>
+        <div class="mo">Sep</div>
+      </div>
+      <div class="mcol peak reveal" style="--i:5">
+        <div class="area">
+          <div class="bwrap" style="--h:94"><div class="bar pr" style="--i:2"></div><span class="v">507</span></div>
+          <div class="bwrap" style="--h:94"><div class="bar ch" style="--i:3"></div><span class="v">966</span></div>
+        </div>
+        <div class="mo">Oct</div>
+      </div>
+      <div class="mcol reveal" style="--i:6">
+        <div class="area">
+          <div class="bwrap" style="--h:83.7"><div class="bar pr" style="--i:3"></div><span class="v">451</span></div>
+          <div class="bwrap" style="--h:93.3"><div class="bar ch" style="--i:4"></div><span class="v">959</span></div>
+        </div>
+        <div class="mo">Nov</div>
+      </div>
+      <div class="mcol reveal" style="--i:7">
+        <div class="area">
+          <div class="bwrap" style="--h:71.2"><div class="bar pr" style="--i:4"></div><span class="v">384</span></div>
+          <div class="bwrap" style="--h:76.0"><div class="bar ch" style="--i:5"></div><span class="v">782</span></div>
+        </div>
+        <div class="mo">Dec</div>
+      </div>
     </div>
     <footer class="foot-row reveal" style="--i:8">
-      <span>Merged PRs per month</span>
+      <span class="legend-inline"><i style="background:rgba(255,255,255,.34)"></i>PRs merged <i style="background:#1ed760"></i>Changes shipped</span>
       <span>December counts to Dec 28</span>
     </footer>
   </section>
