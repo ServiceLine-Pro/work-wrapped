@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Tony's Work Wrapped 2026</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  :root{--font:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--ink:#0b0b0d}
+  body{
+    background:#050506;color:#fff;font-family:var(--font);overflow:hidden;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    user-select:none;-webkit-user-select:none;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(38% 55% at 10% 8%,rgba(30,215,96,.14),transparent 70%),
+      radial-gradient(42% 58% at 92% 92%,rgba(255,61,129,.12),transparent 70%);
+  }
+
+  /* 16:9 canvas, scaled to fit any screen */
+  .stage{
+    position:absolute;left:50%;top:50%;width:1600px;height:900px;
+    margin-left:-800px;margin-top:-450px;transform-origin:center center;
+    overflow:hidden;border-radius:26px;background:var(--ink);
+    box-shadow:0 60px 140px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08);
+    cursor:pointer;
+  }
+
+  .slide{
+    position:absolute;inset:0;padding:76px 96px 64px;
+    display:flex;flex-direction:column;overflow:hidden;color:#fff;
+    visibility:hidden;opacity:0;transform:translateX(5%);
+    transition:opacity .42s ease,transform .6s cubic-bezier(.22,1,.36,1),visibility .42s;
+  }
+  .slide.active{visibility:visible;opacity:1;transform:none;z-index:3}
+  .slide.past{transform:translateX(-6%)}
+  .slide[data-ink="dark"]{color:#06130a}
+
+  /* themes */
+  .s-cover{background:radial-gradient(90% 120% at 85% 110%,#1ed760 0%,rgba(30,215,96,.35) 32%,rgba(8,14,10,0) 62%),linear-gradient(160deg,#070b08 0%,#050706 100%)}
+  .s-green{background:#1ed760}
+  .s-pink{background:linear-gradient(135deg,#ff3d81 0%,#ff7a3d 100%)}
+  .s-dark{background:radial-gradient(90% 120% at 0% 0%,#153a26 0%,#0a100c 50%,#08090b 100%)}
+  .s-violet{background:linear-gradient(135deg,#2b1bff 0%,#7a2bff 55%,#d42bff 100%)}
+  .s-yellow{background:#ffd23f}
+  .s-sunset{background:linear-gradient(130deg,#ff2d55 0%,#ff6a00 55%,#ffb300 100%)}
+  .s-navy{background:radial-gradient(100% 130% at 100% 10%,#123a52 0%,#0a1a33 45%,#060d1c 100%)}
+  .s-magenta{background:linear-gradient(130deg,#ff2d6f 0%,#b4209a 48%,#5a1eff 100%)}
+  .s-final{background:radial-gradient(85% 115% at 15% 115%,#1ed760 0%,rgba(30,215,96,.36) 30%,rgba(8,12,9,0) 60%),linear-gradient(160deg,#060907 0%,#080d0a 100%)}
+
+  /* type */
+  .kicker{font-size:22px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.82;line-height:1.2}
+  .mega{font-weight:800;font-size:250px;line-height:.86;letter-spacing:-.055em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum";white-space:nowrap}
+  .mega.med{font-size:190px}
+  .h1{font-weight:800;font-size:150px;line-height:.9;letter-spacing:-.04em}
+  .h2{font-weight:800;font-size:80px;line-height:1.02;letter-spacing:-.032em}
+  .h3{font-weight:800;font-size:54px;line-height:1.06;letter-spacing:-.025em}
+  .lead{font-size:40px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+  .sub{font-size:29px;line-height:1.4;font-weight:500;opacity:.86}
+  .foot{font-size:21px;line-height:1.35;font-weight:500;opacity:.72}
+
+  .topline{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700;letter-spacing:.04em}
+  .brand{display:inline-flex;align-items:center;gap:12px}
+  .brand svg{width:34px;height:34px}
+  .foot-row{display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:22px;font-weight:600;opacity:.82;margin-top:auto;padding-top:28px}
+  .head{margin-bottom:44px}
+  .head .kicker{margin-bottom:18px}
+
+  /* reveal + counters */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .7s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0)*75ms + 100ms)}
+  .slide.active .reveal{opacity:1;transform:none}
+
+  /* layout helpers */
+  .split{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;min-height:0}
+  .split.wide-l{grid-template-columns:1.1fr .9fr}
+  .split.wide-r{grid-template-columns:.85fr 1.15fr}
+  .col{display:flex;flex-direction:column;min-width:0}
+  .stack{display:flex;flex-direction:column;gap:22px}
+  .stat-card{
+    border-radius:26px;padding:26px 32px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.17);
+    display:flex;align-items:baseline;gap:22px;
+  }
+  .stat-card b{font-size:58px;font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stat-card span{font-size:25px;font-weight:600;opacity:.88;line-height:1.25}
+
+  /* cover */
+  .cover-grid{flex:1;display:grid;grid-template-columns:1.25fr .75fr;gap:70px;align-items:center;min-height:0}
+  .hero{margin-top:26px}
+  .hero em{font-style:normal;color:#1ed760}
+  .cover-left .lead{margin-top:30px;opacity:.9;max-width:760px}
+  .cover-right{display:flex;flex-direction:column;gap:22px}
+  .hero-card{
+    border-radius:28px;padding:30px 36px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);
+    display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(6px);
+  }
+  .hero-card b{font-size:74px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:#1ed760}
+  .hero-card:nth-child(2) b{color:#ff8fb8}
+  .hero-card:nth-child(3) b{color:#9df3ff}
+  .hero-card span{font-size:25px;font-weight:600;opacity:.85}
+  .orb{
+    position:absolute;right:-160px;top:-140px;width:720px;height:720px;border-radius:50%;pointer-events:none;z-index:0;
+    background:conic-gradient(from 0deg,#1ed760,#0b6b3a,#b6ff6b,#1ed760,#0e3d26,#1ed760);
+    filter:blur(3px);opacity:.3;
+    -webkit-mask:radial-gradient(circle,transparent 36%,#000 38%,#000 70%,transparent 72%);
+    mask:radial-gradient(circle,transparent 36%,#000 38%,#000 70%,transparent 72%);
+    animation:spin 26s linear infinite;
+  }
+  .orb.small{width:460px;height:460px;right:auto;left:-140px;top:auto;bottom:-170px;opacity:.2;animation-duration:34s;animation-direction:reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* product / repo lists */
+  .list{display:flex;flex-direction:column;justify-content:center;gap:26px}
+  .item{display:grid;grid-template-columns:56px 1fr auto;column-gap:22px;align-items:center}
+  .item .rk{font-size:34px;font-weight:800;opacity:.4;font-variant-numeric:tabular-nums}
+  .item .nm{font-size:36px;font-weight:700;letter-spacing:-.01em;line-height:1.1;display:flex;align-items:baseline;gap:16px}
+  .item .nm small{font-size:22px;font-weight:600;opacity:.62;letter-spacing:0}
+  .item .val{font-size:44px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;opacity:.94}
+  .item .track{grid-column:2 / 4;height:10px;border-radius:99px;background:rgba(255,255,255,.15);margin-top:12px;overflow:hidden}
+  .fill{height:100%;border-radius:99px;transform:scaleX(0);transform-origin:left center;transition:transform .95s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0)*90ms + 220ms)}
+  .slide.active .fill{transform:scaleX(var(--w,1))}
+  .callout{border-radius:28px;padding:30px 34px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);width:max-content;display:flex;align-items:baseline;gap:20px}
+  .callout b{font-size:82px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+  .callout span{font-size:25px;font-weight:600;opacity:.85;max-width:220px;line-height:1.25}
+
+  /* month chart */
+  .chart{flex:1;display:flex;align-items:stretch;gap:38px;min-height:0;padding-top:8px}
+  .mcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:0}
+  .mcol .area{flex:1;width:100%;position:relative;min-height:0}
+  .mcol .cnt{position:absolute;left:0;right:0;text-align:center;bottom:calc(var(--h) * 1% + 10px);font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+  .mcol .bar{position:absolute;left:0;bottom:0;width:100%;border-radius:18px;background:rgba(255,255,255,.24);height:calc(var(--h)*1%);min-height:12px;transform:scaleY(0);transform-origin:bottom;transition:transform .85s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0)*85ms + 180ms)}
+  .slide.active .mcol .bar{transform:scaleY(1)}
+  .mcol.peak .bar{background:linear-gradient(180deg,#1ed760,#0e9d47)}
+  .mcol .mo{font-size:28px;font-weight:700;opacity:.72;letter-spacing:.02em}
+  .mcol.peak .mo{opacity:1}
+  .mcol .tag{font-size:19px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:99px;opacity:.95}
+
+  /* mix slide */
+  .donut{
+    width:400px;height:400px;border-radius:50%;position:relative;flex:none;
+    background:conic-gradient(#14100a 0 58.1%,#ff2d6f 58.1% 97%,#2d6bff 97% 100%);
+    transform:rotate(-90deg) scale(.9);opacity:0;
+    transition:opacity .5s ease .15s,transform .85s cubic-bezier(.22,1,.36,1) .15s;
+    box-shadow:0 24px 50px rgba(20,16,10,.2);
+  }
+  .slide.active .donut{opacity:1;transform:rotate(-90deg) scale(1)}
+  .donut::after{content:"";position:absolute;z-index:1;inset:25%;border-radius:50%;background:#ffd23f}
+  .donut .center{position:absolute;z-index:2;inset:0;display:grid;place-items:center;transform:rotate(90deg)}
+  .donut .center b{display:block;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+  .donut .center span{display:block;text-align:center;font-size:21px;font-weight:700;opacity:.66;margin-top:6px}
+  .legend{display:flex;flex-direction:column;gap:22px}
+  .lg{display:flex;align-items:center;gap:20px;font-size:36px;font-weight:700}
+  .lg i{width:26px;height:26px;border-radius:8px;flex:none}
+  .lg .num{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800}
+  .lg .pct{font-size:28px;font-weight:700;opacity:.7;width:78px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* tempo */
+  .word{font-weight:800;font-size:210px;line-height:.86;letter-spacing:-.055em;background:linear-gradient(100deg,#fff 20%,#ffd6f6 55%,#9df3ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .timeline{display:flex;align-items:center;gap:16px;font-size:23px;font-weight:700;opacity:.9;margin-bottom:6px}
+  .timeline .dot{width:16px;height:16px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 8px rgba(255,255,255,.22)}
+  .timeline .ln{flex:1;height:1px;background:rgba(255,255,255,.35)}
+
+  /* machine */
+  .cards4{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;align-content:center}
+  .card4{border-radius:28px;padding:36px 32px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.17);display:flex;flex-direction:column;gap:16px;min-height:330px;justify-content:flex-end}
+  .card4 b{display:block;font-size:104px;font-weight:800;letter-spacing:-.045em;line-height:.92;font-variant-numeric:tabular-nums}
+  .card4 span{display:block;font-size:25px;font-weight:600;opacity:.88;line-height:1.28}
+
+  /* finale */
+  .final-grid{flex:1;display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center;min-height:0}
+  .final-left{display:flex;flex-direction:column;gap:26px}
+  .final-left .h1{font-size:112px}
+  .final-left .h1 em{font-style:normal;color:#1ed760}
+  .actions{display:flex;gap:16px;margin-top:8px}
+  .btn{
+    appearance:none;border:0;cursor:pointer;font-family:inherit;font-size:24px;font-weight:800;
+    padding:20px 34px;border-radius:99px;background:#1ed760;color:#04130a;letter-spacing:-.01em;
+    transition:transform .15s ease,background .2s ease;
+  }
+  .btn.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+  .btn:active{transform:scale(.96)}
+  .btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .recap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .rc{border-radius:22px;padding:22px 26px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15)}
+  .rc b{display:block;font-size:50px;font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+  .rc span{display:block;margin-top:6px;font-size:21px;font-weight:600;opacity:.82}
+
+  .confetti{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .cf{position:absolute;border-radius:2px;animation:drop linear infinite}
+  @keyframes drop{0%{transform:translateY(-15%) rotate(0)}100%{transform:translateY(1250%) rotate(540deg)}}
+
+  /* HUD */
+  .hud{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;
+    display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:99px;
+    background:rgba(20,20,24,.82);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  body.show-hud .hud,.hud:hover{opacity:1;pointer-events:auto}
+  .hud button{
+    appearance:none;border:0;cursor:pointer;width:36px;height:36px;border-radius:50%;
+    background:rgba(255,255,255,.1);color:#fff;font-size:19px;font-family:inherit;display:grid;place-items:center;
+  }
+  .hud button:hover{background:rgba(255,255,255,.22)}
+  .hud button:focus-visible{outline:2px solid #1ed760;outline-offset:2px}
+  .dots{display:flex;align-items:center;gap:6px;padding:0 6px}
+  .dots button{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.3);padding:0;transition:width .25s ease,background .25s ease}
+  .dots button.on{width:22px;background:#1ed760}
+  .count{font-size:14px;font-weight:700;letter-spacing:.06em;opacity:.75;font-variant-numeric:tabular-nums;padding:0 4px;min-width:52px;text-align:center}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+    .reveal{opacity:1;transform:none}
+    .fill{transform:scaleX(var(--w,1))}
+    .mcol .bar{transform:scaleY(1)}
+    .donut{opacity:1;transform:rotate(-90deg)}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage" aria-roledescription="carousel" aria-label="Tony's work wrapped, August to December 2026">
+
+  <!-- 1 COVER -->
+  <section class="slide s-cover" data-ink="light">
+    <div class="orb" aria-hidden="true"></div>
+    <div class="orb small" aria-hidden="true"></div>
+    <header class="topline reveal" style="--i:0">
+      <span class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="#1ed760"/><path d="M8 16.5v-4.2M12 16.5V7.5M16 16.5v-6.4" stroke="#04130a" stroke-width="2.4" stroke-linecap="round"/></svg>
+        ServiceLine Pro
+      </span>
+      <span>2026</span>
+    </header>
+    <div class="cover-grid">
+      <div class="cover-left">
+        <div class="kicker reveal" style="--i:1">August 1 to December 28, 2026</div>
+        <h1 class="hero h1 reveal" style="--i:2">Work<br><em>Wrapped</em></h1>
+        <p class="lead reveal" style="--i:3">Tony's first five months, by the numbers.</p>
+      </div>
+      <div class="cover-right">
+        <div class="hero-card reveal" style="--i:4"><b>1,569</b><span>pull requests merged</span></div>
+        <div class="hero-card reveal" style="--i:5"><b>3,271</b><span>changes shipped</span></div>
+        <div class="hero-card reveal" style="--i:6"><b>325</b><span>prod deploys</span></div>
+      </div>
+    </div>
+    <footer class="foot-row reveal" style="--i:7">
+      <span>10 slides</span>
+      <span>Use the arrow keys or click to move</span>
+    </footer>
+  </section>
+
+  <!-- 2 PRs -->
+  <section class="slide s-green" data-ink="dark">
+    <div class="split wide-l">
+      <div class="col">
+        <div class="kicker reveal" style="--i:0">Pull requests merged</div>
+        <div class="mega reveal" style="--i:1;margin-top:22px" data-count="1569">1,569</div>
+        <div class="lead reveal" style="--i:2;margin-top:26px;max-width:620px">pull requests merged since August 1.</div>
+      </div>
+      <div class="col stack">
+        <div class="stat-card reveal" style="--i:3"><b data-count="10.5" data-dec="1">10.5</b><span>PRs every day</span></div>
+        <div class="stat-card reveal" style="--i:4"><b>2h 17m</b><span>average gap between PRs</span></div>
+        <div class="stat-card reveal" style="--i:5"><b data-count="150">150</b><span>days on the clock</span></div>
+      </div>
+    </div>
+    <footer class="foot-row reveal" style="--i:6">
+      <span>Aug 1 to Dec 28, 2026</span>
+      <span>Weekends included.</span>
+    </footer>
+  </section>
+
+  <!-- 3 CHANGES -->
+  <section class="slide s-pink" data-ink="light">
+    <div class="split wide-l">
+      <div class="col">
+        <div class="kicker reveal" style="--i:0">Changes shipped</div>
+        <div class="mega reveal" style="--i:1;margin-top:22px" data-count="3271">3,271</div>
+        <div class="lead reveal" style="--i:2;margin-top:26px;max-width:620px">individual changes went live.</div>
+      </div>
+      <div class="col stack">
+        <div class="stat-card reveal" style="--i:3"><b data-count="21.8" data-dec="1">21.8</b><span>changes every day</span></div>
+        <div class="stat-card reveal" style="--i:4"><b>2.6</b><span>changes per work PR</span></div>
+        <div class="stat-card reveal" style="--i:5"><b data-count="554">554</b><span>PRs with three or more changes</span></div>
+      </div>
+    </div>
+    <footer class="foot-row reveal" style="--i:6">
+      <span>Counted from the top bullets of every merged PR</span>
+      <span>1,271 work PRs</span>
+    </footer>
+  </section>
+
+  <!-- 4 TOP PRODUCTS -->
+  <section class="slide s-dark" data-ink="light">
+    <header class="head">
+      <div class="kicker reveal" style="--i:0">Where the work landed</div>
+      <h2 class="h2 reveal" style="--i:1">Top 5 products</h2>
+    </header>
+    <div class="split wide-r" style="gap:90px">
+      <div class="col" style="gap:34px">
+        <p class="lead reveal" style="--i:2">The CRM carried most of it. Tempo arrived in November and went straight to second.</p>
+        <div class="callout reveal" style="--i:3"><b>6</b><span>products shipped to since August</span></div>
+      </div>
+      <div class="list">
+        <div class="item reveal" style="--i:4">
+          <div class="rk">1</div>
+          <div class="nm">CRM <small>1,717 changes</small></div>
+          <div class="val">684</div>
+          <div class="track"><div class="fill" style="--w:1;--i:0;background:linear-gradient(90deg,#1ed760,#8dffb4)"></div></div>
+        </div>
+        <div class="item reveal" style="--i:5">
+          <div class="rk">2</div>
+          <div class="nm">Tempo <small>877 changes</small></div>
+          <div class="val">308</div>
+          <div class="track"><div class="fill" style="--w:.450;--i:1;background:linear-gradient(90deg,#9b6bff,#d7a6ff)"></div></div>
+        </div>
+        <div class="item reveal" style="--i:6">
+          <div class="rk">3</div>
+          <div class="nm">CovenantOS <small>232 changes</small></div>
+          <div class="val">82</div>
+          <div class="track"><div class="fill" style="--w:.120;--i:2;background:linear-gradient(90deg,#37e6c9,#7af2ff)"></div></div>
+        </div>
+        <div class="item reveal" style="--i:7">
+          <div class="rk">4</div>
+          <div class="nm">Client sites <small>204 changes</small></div>
+          <div class="val">78</div>
+          <div class="track"><div class="fill" style="--w:.114;--i:3;background:linear-gradient(90deg,#ffa63d,#ffd07a)"></div></div>
+        </div>
+        <div class="item reveal" style="--i:8">
+          <div class="rk">5</div>
+          <div class="nm">ICAC app <small>141 changes</small></div>
+          <div class="val">71</div>
+          <div class="track"><div class="fill" style="--w:.104;--i:4;background:linear-gradient(90deg,#ff3d81,#ff8fb8)"></div></div>
+        </div>
+      </div>
+    </div>
+    <footer class="foot-row reveal" style="--i:9">
+      <span>Ranked by work PRs</span>
+      <span>Tools added 48 more PRs</span>
+    </footer>
+  </section>
+
+  <!-- 5 MONTHS -->
+  <section class="slide s-violet" data-ink="light">
+    <header class="head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+      <div>
+        <div class="kicker reveal" style="--i:0">Month by month</div>
+        <h2 class="h2 reveal" style="--i:1;margin-top:18px">October was your peak month.</h2>
+      </div>
+      <p class="sub reveal" style="--i:2;max-width:420px;text-align:right;padding-bottom:8px">507 PRs in October. That is 16 a day, and the pace held through December.</p>
+    </header>
+    <div class="chart">
+      <div class="mcol reveal" style="--i:3;--h:9.9"><div class="area"><div class="cnt">50</div><div class="bar" style="--i:0"></div></div><div class="mo">Aug</div></div>
+      <div class="mcol reveal" style="--i:4;--h:34.9"><div class="area"><div class="cnt">177</div><div class="bar" style="--i:1"></div></div><div class="mo">Sep</div></div>
+      <div class="mcol peak reveal" style="--i:5;--h:96"><div class="area"><div class="cnt">507</div><div class="bar" style="--i:2"></div></div><div class="mo">Oct</div></div>
+      <div class="mcol reveal" style="--i:6;--h:89.0"><div class="area"><div class="cnt">451</div><div class="bar" style="--i:3"></div></div><div class="mo">Nov</div></div>
+      <div class="mcol reveal" style="--i:7;--h:75.7"><div class="area"><div class="cnt">384</div><div class="bar" style="--i:4"></div></div><div class="mo">Dec</div></div>
+    </div>
+    <footer class="foot-row reveal" style="--i:8">
+      <span>Merged PRs per month</span>
+      <span>December counts to Dec 28</span>
+    </footer>
+  </section>
+
+  <!-- 6 MIX -->
+  <section class="slide s-yellow" data-ink="dark">
+    <header class="head">
+      <div class="kicker reveal" style="--i:0">The mix</div>
+      <h2 class="h2 reveal" style="--i:1;margin-top:18px">More than half of it was brand new.</h2>
+    </header>
+    <div class="split" style="grid-template-columns:.9fr 1.1fr;gap:110px">
+      <div class="col" style="align-items:center">
+        <div class="donut reveal" style="--i:2" role="img" aria-label="58 percent features, 39 percent fixes, 3 percent speed">
+          <div class="center"><div><b>3,271</b><span>changes</span></div></div>
+        </div>
+      </div>
+      <div class="col" style="gap:44px">
+        <div class="legend">
+          <div class="lg reveal" style="--i:3"><i style="background:#14100a"></i>Features <span class="num">1,900</span><span class="pct">58%</span></div>
+          <div class="lg reveal" style="--i:4"><i style="background:#ff2d6f"></i>Fixes <span class="num">1,270</span><span class="pct">39%</span></div>
+          <div class="lg reveal" style="--i:5"><i style="background:#2d6bff"></i>Speed <span class="num">101</span><span class="pct">3%</span></div>
+        </div>
+        <p class="sub reveal" style="--i:6">Sorted by PR title. Fixes and speed-ups keep their own slice.</p>
+      </div>
+    </div>
+    <footer class="foot-row reveal" style="--i:7">
+      <span>3,271 changes across 1,271 work PRs</span>
+      <span>1,900 new, 1,270 fixed, 101 faster</span>
+    </footer>
+  </section>
+
+  <!-- 7 TEMPO -->
+  <section class="slide s-sunset" data-ink="light">
+    <div class="orb small" style="right:-120px;left:auto;top:-120px;bottom:auto;opacity:.18" aria-hidden="true"></div>
+    <div class="split wide-l" style="gap:70px">
+      <div class="col">
+        <div class="kicker reveal" style="--i:0">Breakout star</div>
+        <div class="word reveal" style="--i:1;margin-top:20px">Tempo</div>
+        <p class="lead reveal" style="--i:2;margin-top:26px;max-width:640px">A team chat that grew into your second home in seven weeks.</p>
+      </div>
+      <div class="col" style="gap:26px">
+        <div class="timeline reveal" style="--i:3"><span class="dot"></span><span>Nov 12: first PR</span><span class="ln"></span><span>Dec 28</span></div>
+        <div class="stat-card reveal" style="--i:4"><b data-count="333">333</b><span>PRs in 47 days</span></div>
+        <div class="stat-card reveal" style="--i:5"><b data-count="877">877</b><span>changes shipped to Tempo</span></div>
+        <div class="stat-card reveal" style="--i:6"><b>7.1</b><span>PRs a day since launch</span></div>
+      </div>
+    </div>
+    <footer class="foot-row reveal" style="--i:7">
+      <span>Second only to the CRM</span>
+      <span>Launched Nov 12, 2026</span>
+    </footer>
+  </section>
+
+  <!-- 8 REPOS -->
+  <section class="slide s-navy" data-ink="light">
+    <header class="head">
+      <div class="kicker reveal" style="--i:0">Most-played repos</div>
+      <h2 class="h2 reveal" style="--i:1;margin-top:18px">One repo took 80% of your PRs.</h2>
+    </header>
+    <div class="split wide-r" style="gap:90px">
+      <div class="col" style="gap:34px">
+        <p class="lead reveal" style="--i:2">Work spread across 28 repos, but the CRM is where most of the year happened.</p>
+        <div class="callout reveal" style="--i:3"><b>1,257</b><span>PRs in the CRM repo alone</span></div>
+      </div>
+      <div class="list">
+        <div class="item reveal" style="--i:4">
+          <div class="rk">01</div>
+          <div class="nm">serviceline-crm</div>
+          <div class="val">1,257</div>
+          <div class="track"><div class="fill" style="--w:1;--i:0;background:linear-gradient(90deg,#1ed760,#37e6c9)"></div></div>
+        </div>
+        <div class="item reveal" style="--i:5">
+          <div class="rk">02</div>
+          <div class="nm">covenantos</div>
+          <div class="val">92</div>
+          <div class="track"><div class="fill" style="--w:.073;--i:1;background:linear-gradient(90deg,#37e6c9,#2b8cff)"></div></div>
+        </div>
+        <div class="item reveal" style="--i:6">
+          <div class="rk">03</div>
+          <div class="nm">icareaircare-app</div>
+          <div class="val">72</div>
+          <div class="track"><div class="fill" style="--w:.057;--i:2;background:linear-gradient(90deg,#37e6c9,#2b8cff)"></div></div>
+        </div>
+        <div class="item reveal" style="--i:7">
+          <div class="rk">04</div>
+          <div class="nm">serviceline-flow</div>
+          <div class="val">35</div>
+          <div class="track"><div class="fill" style="--w:.028;--i:3;background:linear-gradient(90deg,#37e6c9,#2b8cff)"></div></div>
+        </div>
+        <div class="item reveal" style="--i:8">
+          <div class="rk">05</div>
+          <div class="nm">true-ac-swfl</div>
+          <div class="val">23</div>
+          <div class="track"><div class="fill" style="--w:.018;--i:4;background:linear-gradient(90deg,#37e6c9,#2b8cff)"></div></div>
+        </div>
+      </div>
+    </div>
+    <footer class="foot-row reveal" style="--i:9">
+      <span>Top 5 repos by merged PRs</span>
+      <span>28 repos in total</span>
+    </footer>
+  </section>
+
+  <!-- 9 SHIPPING MACHINE -->
+  <section class="slide s-magenta" data-ink="light">
+    <header class="head">
+      <div class="kicker reveal" style="--i:0">The shipping machine</div>
+      <h2 class="h2 reveal" style="--i:1;margin-top:18px">What came out the other end.</h2>
+    </header>
+    <div class="cards4">
+      <div class="card4 reveal" style="--i:2"><div><b data-count="325">325</b><span>prod deploys, counted since October</span></div></div>
+      <div class="card4 reveal" style="--i:3"><div><b data-count="198">198</b><span>What's new notes people actually see</span></div></div>
+      <div class="card4 reveal" style="--i:4"><div><b data-count="323">323</b><span>before and after shots in the vault</span></div></div>
+      <div class="card4 reveal" style="--i:5"><div><b data-count="554">554</b><span>PRs with three or more changes</span></div></div>
+    </div>
+    <footer class="foot-row reveal" style="--i:6">
+      <span>Every number comes from the updates deck's stats.json</span>
+      <span>As of Dec 28, 2026, 8:49 AM ET</span>
+    </footer>
+  </section>
+
+  <!-- 10 FINALE -->
+  <section class="slide s-final" data-ink="light">
+    <div class="orb" style="opacity:.22" aria-hidden="true"></div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="final-grid">
+      <div class="final-left">
+        <div class="kicker reveal" style="--i:0">That's a wrap</div>
+        <h1 class="h1 reveal" style="--i:1">1,569 PRs.<br>3,271 changes.<br><em>150 days.</em></h1>
+        <p class="lead reveal" style="--i:2">Not bad for five months.</p>
+        <div class="actions reveal" style="--i:3">
+          <button class="btn" id="replay" type="button">Play again</button>
+          <button class="btn ghost" id="copy" type="button">Copy recap</button>
+        </div>
+      </div>
+      <div class="recap">
+        <div class="rc reveal" style="--i:4"><b data-count="1569">1,569</b><span>PRs merged</span></div>
+        <div class="rc reveal" style="--i:5"><b data-count="3271">3,271</b><span>changes shipped</span></div>
+        <div class="rc reveal" style="--i:6"><b data-count="325">325</b><span>prod deploys</span></div>
+        <div class="rc reveal" style="--i:7"><b data-count="198">198</b><span>What's new notes</span></div>
+        <div class="rc reveal" style="--i:8"><b data-count="28">28</b><span>repos touched</span></div>
+        <div class="rc reveal" style="--i:9"><b>6</b><span>products shipped to</span></div>
+      </div>
+    </div>
+    <footer class="foot-row reveal" style="--i:10">
+      <span>Source: updates deck stats.json, as of Dec 28, 2026, 8:49 AM ET. Merged PRs by Thony-97 in the ServiceLine-Pro and covenantOS orgs.</span>
+    </footer>
+  </section>
+</div>
+
+<div class="hud" id="hud" aria-label="Slide controls">
+  <button type="button" id="prev" aria-label="Previous slide">‹</button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count">01 / 10</span>
+  <button type="button" id="next" aria-label="Next slide">›</button>
+  <button type="button" id="fs" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
+</div>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const slides = Array.from(stage.querySelectorAll('.slide'));
+  const dots = document.getElementById('dots');
+  const count = document.getElementById('count');
+  let index = 0;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function fit(){
+    const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
+  slides.forEach(function(_, i){
+    const b = document.createElement('button');
+    b.type = 'button'; b.tabIndex = -1;
+    b.setAttribute('aria-label', 'Go to slide ' + (i+1));
+    b.addEventListener('click', function(e){ e.stopPropagation(); go(i); });
+    dots.appendChild(b);
+  });
+  const dotEls = Array.from(dots.children);
+
+  function fmt(n, dec){
+    return dec ? n.toFixed(dec) : Math.round(n).toLocaleString('en-US');
+  }
+  function easeOutExpo(t){ return t >= 1 ? 1 : 1 - Math.pow(2, -10*t); }
+
+  function runCounters(slide){
+    slide.querySelectorAll('[data-count]').forEach(function(el){
+      const target = parseFloat(el.getAttribute('data-count'));
+      const dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+      if (reduce) { el.textContent = fmt(target, dec); return; }
+      if (el._raf) cancelAnimationFrame(el._raf);
+      const start = performance.now(), dur = 1200;
+      function step(now){
+        const t = Math.min(1, (now - start) / dur);
+        el.textContent = fmt(target * easeOutExpo(t), dec);
+        if (t < 1) el._raf = requestAnimationFrame(step);
+      }
+      el._raf = requestAnimationFrame(step);
+    });
+  }
+
+  function go(n){
+    if (n < 0 || n >= slides.length) return;
+    if (n === index && slides[n].classList.contains('active')) return;
+    index = n;
+    slides.forEach(function(s, k){
+      s.classList.toggle('active', k === index);
+      s.classList.toggle('past', k < index);
+      s.setAttribute('aria-hidden', k === index ? 'false' : 'true');
+    });
+    dotEls.forEach(function(b, k){ b.classList.toggle('on', k === index); });
+    count.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    runCounters(slides[index]);
+  }
+
+  window.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(index + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(index - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    else if (e.key === 'f' || e.key === 'F') { toggleFs(); }
+  });
+
+  function toggleFs(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  }
+  let hudTimer = null;
+  function wakeHud(){
+    document.body.classList.add('show-hud');
+    clearTimeout(hudTimer);
+    hudTimer = setTimeout(function(){ document.body.classList.remove('show-hud'); }, 1400);
+  }
+  ['pointermove','pointerdown','keydown','touchstart'].forEach(function(ev){
+    window.addEventListener(ev, wakeHud, {passive:true});
+  });
+
+  document.getElementById('fs').addEventListener('click', function(e){ e.stopPropagation(); toggleFs(); });
+  document.getElementById('prev').addEventListener('click', function(e){ e.stopPropagation(); go(index - 1); });
+  document.getElementById('next').addEventListener('click', function(e){ e.stopPropagation(); go(index + 1); });
+
+  document.addEventListener('click', function(e){
+    if (e.target.closest('.hud') || e.target.closest('.btn')) return;
+    const x = e.clientX / window.innerWidth;
+    if (x < 0.25) go(index - 1); else go(index + 1);
+  });
+
+  let sx = 0, sy = 0, st = 0, tracking = false;
+  document.addEventListener('pointerdown', function(e){
+    if (e.target.closest('.hud') || e.target.closest('.btn')) return;
+    tracking = true; sx = e.clientX; sy = e.clientY; st = Date.now();
+  });
+  document.addEventListener('pointerup', function(e){
+    if (!tracking) return; tracking = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy, dt = Date.now() - st;
+    if (dt > 700) return;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
+  });
+  document.addEventListener('pointercancel', function(){ tracking = false; });
+
+  const replay = document.getElementById('replay');
+  const copy = document.getElementById('copy');
+  if (replay) replay.addEventListener('click', function(e){ e.stopPropagation(); go(0); });
+  if (copy) copy.addEventListener('click', function(e){
+    e.stopPropagation();
+    const text = "Tony's Work Wrapped, Aug 1 to Dec 28, 2026\n" +
+      "1,569 PRs merged. 3,271 changes shipped. 325 prod deploys.\n" +
+      "Top products by work PRs: CRM 684, Tempo 308, CovenantOS 82, Client sites 78, ICAC 71.\n" +
+      "28 repos. Tempo launched Nov 12 and took 333 PRs in 47 days.";
+    function done(){ copy.textContent = 'Copied'; setTimeout(function(){ copy.textContent = 'Copy recap'; }, 1600); }
+    function fallback(){
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(err) { copy.textContent = 'Press Ctrl+C'; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback);
+    else fallback();
+  });
+
+  const cf = document.getElementById('confetti');
+  if (cf && !reduce) {
+    const colors = ['#1ed760','#ff3d81','#ffd23f','#7a2bff','#37e6c9','#ffffff'];
+    for (let i = 0; i < 44; i++) {
+      const d = document.createElement('span');
+      d.className = 'cf';
+      const size = 4 + Math.random() * 8;
+      d.style.cssText =
+        'left:' + (Math.random()*100) + '%;top:' + (-Math.random()*40) + '%;' +
+        'width:' + size + 'px;height:' + (size*(Math.random() > .5 ? 1 : 2.2)) + 'px;' +
+        'background:' + colors[i % colors.length] + ';opacity:' + (0.4 + Math.random()*0.5) + ';' +
+        'animation-duration:' + (5 + Math.random()*5) + 's;animation-delay:' + (-Math.random()*8) + 's;';
+      cf.appendChild(d);
+    }
+  }
+
+  const startAt = parseInt((location.hash || '').replace('#', ''), 10);
+  go(Number.isFinite(startAt) && startAt >= 1 && startAt <= slides.length ? startAt - 1 : 0);
+})();
+</script>
+</body>
+</html>
